@@ -337,7 +337,12 @@ const PORTRAITS = {
   `)
 };
 
+const REAL_3D = new Set(['franklin','michael','trevor','builder','dragon','beast','robot','ninja','fairy']);
+
 global.HERO_PORTRAIT = function(id){
+  if (REAL_3D.has(id)) {
+    return `<img class="hero-img" src="heroes/${id}.webp" alt="${id}" loading="eager">`;
+  }
   return PORTRAITS[id] || PORTRAITS.michael;
 };
 })(typeof window!=='undefined'?window:globalThis);

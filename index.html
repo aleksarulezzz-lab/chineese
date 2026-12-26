@@ -79,10 +79,10 @@ h1,h2,h3{margin:0;font-weight:900}
 .hero-medallion{width:144px;height:144px;border-radius:50%;position:relative;display:grid;place-items:center;
   box-shadow:0 14px 30px rgba(10,8,35,.42),0 0 28px color-mix(in srgb,var(--c) 55%,transparent),inset 0 2px 6px rgba(255,255,255,.55);
   transition:transform .3s ease,filter .3s ease}
-.hero-medallion .hero-svg{width:100%;height:100%;display:block;border-radius:50%}
-.hero-pick .hero-svg{width:84px;height:84px;display:block;margin:0 auto 6px;border-radius:50%;box-shadow:0 8px 18px rgba(20,15,60,.22)}
-.hero-pick.gta .pv .hero-svg{width:92px;height:92px;position:relative;z-index:1;margin:0;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .25s ease}
-.hero-pick.gta:hover .pv .hero-svg,.hero-pick.gta.sel .pv .hero-svg{transform:scale(1.07)}
+.hero-medallion .hero-svg,.hero-medallion .hero-img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+.hero-pick .hero-svg,.hero-pick .hero-img{width:84px;height:84px;display:block;margin:0 auto 6px;border-radius:50%;object-fit:cover;box-shadow:0 8px 18px rgba(20,15,60,.22)}
+.hero-pick.gta .pv .hero-svg,.hero-pick.gta .pv .hero-img{width:96px;height:96px;position:relative;z-index:1;margin:0;box-shadow:0 8px 20px rgba(0,0,0,.35);border:2.5px solid rgba(255,255,255,.75);transition:transform .25s ease}
+.hero-pick.gta:hover .pv .hero-svg,.hero-pick.gta.sel .pv .hero-svg,.hero-pick.gta:hover .pv .hero-img,.hero-pick.gta.sel .pv .hero-img{transform:scale(1.07)}
 .mood-top .hero-emoji{animation:heroFloat 2.2s ease-in-out infinite}
 .mood-ok .hero-emoji{animation:heroFloat 3s ease-in-out infinite}
 .mood-sleep .hero-emoji{animation:heroBreathe 3.2s ease-in-out infinite}
