@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <!-- Hanzi Writer: анимация порядка черт и проверка письма (нужен интернет; без него — обычные прописи) -->
 <script async src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
+<script>try{var t=localStorage.getItem('zv-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;window.addEventListener('storage',function(e){if(e.key==='zv-theme'&&(e.newValue==='dark'||e.newValue==='light'))document.documentElement.dataset.theme=e.newValue})}catch(e){}</script>
 <style>
 :root{
   --bg:#fff6e8; --card:#ffffff; --ink:#2b2350; --muted:#7a7396; --line:#eee3d0;
@@ -256,6 +257,144 @@ label.setting{display:flex;justify-content:space-between;align-items:center;gap:
 .check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);text-align:left}
 .check .st{font-size:24px;flex:none}
 @media (max-width:420px){.big-hz{font-size:76px}.hero-stage{width:190px;height:190px}.hero-emoji{font-size:92px}.node{width:80%}}
+
+/* ===================================================================
+   Звездочёт: Жидкое стекло и внутреннее свечение (Light + Night Dark)
+   =================================================================== */
+:root{
+  --glass:linear-gradient(160deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.58) 55%,rgba(248,242,255,.64) 100%);
+  --glass-sheen:radial-gradient(120% 70% at 0% 0%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 52%);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.96),inset 0 0 0 1px rgba(255,255,255,.58),inset 0 -1px 0 rgba(123,92,255,.12);
+  --glass-glow:inset 0 0 28px rgba(255,255,255,.58),inset 0 -28px 46px -30px rgba(255,106,91,.34);
+  --glass-shadow:0 12px 30px rgba(60,40,160,.11),0 2px 6px rgba(60,40,160,.06);
+  --blur:blur(18px) saturate(170%);
+}
+body{
+  background:radial-gradient(1100px 640px at 0% -5%,#e8e0ff 0,transparent 55%),
+             radial-gradient(900px 560px at 100% 0%,#ffe1d2 0,transparent 55%),
+             linear-gradient(180deg,#f5f2ff 0%,#fff7f2 100%);
+  background-attachment:fixed;
+}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 84% 72%,rgba(255,150,130,.30),transparent 70%),
+    radial-gradient(34% 28% at 12% 76%,rgba(140,220,255,.24),transparent 70%),
+    radial-gradient(42% 34% at 52% 32%,rgba(170,145,255,.26),transparent 70%)}
+
+.card,.tile,.hero-pick,.item,.node,.ach .a,.msg .bb{
+  background:var(--glass-sheen),var(--glass);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:var(--glass-shadow),var(--glass-rim),var(--glass-glow);
+}
+.tile:hover,.hero-pick:hover,.node:hover,.item:hover{
+  transform:translateY(-3px);
+  box-shadow:0 18px 36px rgba(60,40,160,.16),var(--glass-rim),inset 0 0 32px rgba(255,255,255,.65),inset 0 -30px 48px -28px rgba(255,106,91,.44);
+}
+.tile,.hero-pick,.node,.item{transition:transform .2s ease,box-shadow .2s ease}
+.pill,.icon-btn,.bubble{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(244,240,255,.76));
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -4px 10px rgba(123,92,255,.14);
+}
+.icon-btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(60,40,160,.14),inset 0 1px 0 #fff,inset 0 -4px 10px rgba(123,92,255,.22)}
+.stat,.w{
+  background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(245,240,255,.55));
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -10px 18px -12px rgba(123,92,255,.22);
+}
+.tip{
+  background:var(--glass-sheen),linear-gradient(160deg,rgba(255,248,214,.84),rgba(255,238,192,.66));
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 #fff,inset 0 -18px 30px -20px rgba(255,180,40,.42);
+}
+.scene{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 46px rgba(150,120,255,.32),0 10px 28px rgba(35,22,95,.22)}
+.bar{background:rgba(123,92,255,.12);box-shadow:inset 0 1px 3px rgba(60,40,160,.16)}
+.bar>div{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 12px rgba(124,92,255,.38)}
+
+/* Жидкое стекло: кнопки */
+.btn{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#ff9468,#ff6e3a 55%,#e85525);
+  border-radius:999px;
+  box-shadow:0 10px 24px rgba(255,106,69,.38),inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -6px 14px rgba(160,35,0,.30);
+}
+.btn::before{content:"";position:absolute;left:6%;right:6%;top:2px;height:46%;border-radius:999px;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0))}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;pointer-events:none;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:left .6s ease}
+.btn:hover::after{left:120%}
+.btn:active{transform:translateY(2px)}
+.btn.violet{background:linear-gradient(180deg,#a68eff,#7453f5 55%,#5b3be0);
+  box-shadow:0 10px 24px rgba(110,80,255,.42),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 14px rgba(40,10,140,.35)}
+.btn.green{background:linear-gradient(180deg,#42d996,#22b573 55%,#17915a);
+  box-shadow:0 10px 24px rgba(34,181,115,.38),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 14px rgba(10,90,50,.30)}
+.btn.ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(240,235,255,.82));
+  color:var(--ink);border:1px solid rgba(255,255,255,.8);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 #fff,inset 0 -4px 10px rgba(123,92,255,.16);
+}
+.opt,.mi,.tl,.chip{
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,242,255,.78));
+  border:2px solid rgba(255,255,255,.82);
+  box-shadow:0 6px 16px rgba(60,40,160,.09),inset 0 1px 0 #fff,inset 0 -6px 14px -6px rgba(123,92,255,.22);
+}
+.opt:hover,.mi:hover,.tl:hover,.chip:hover{border-color:rgba(124,92,255,.5);transform:translateY(-2px)}
+.opt.right{background:linear-gradient(180deg,#effdf6,#d3f6e5);border-color:var(--green);box-shadow:0 0 18px rgba(34,192,138,.35),inset 0 1px 0 #fff}
+.opt.wrongc{background:linear-gradient(180deg,#fff2f4,#ffdde2);border-color:var(--red);box-shadow:0 0 18px rgba(239,74,90,.3),inset 0 1px 0 #fff}
+input[type=text],input[type=number],select{
+  background:rgba(255,255,255,.88);border:2px solid rgba(123,92,255,.22);
+  box-shadow:inset 0 2px 6px rgba(60,40,160,.06);
+}
+.toast{background:rgba(27,20,70,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 20px rgba(150,120,255,.3)}
+
+/* --- Ночная космическая тема (синхронизируется со Звездочётом) --- */
+:root[data-theme="dark"]{
+  --bg:#0c0a2a; --ink:#f3f0ff; --muted:#b9b1e3; --line:rgba(190,170,255,.20);
+  --glass:linear-gradient(160deg,rgba(78,60,190,.42) 0%,rgba(36,26,104,.48) 55%,rgba(22,16,70,.58) 100%);
+  --glass-sheen:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14) 0,rgba(255,255,255,0) 50%);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(185,162,255,.28);
+  --glass-glow:inset 0 0 40px rgba(140,110,255,.22),inset 0 -40px 70px -40px rgba(255,120,90,.36);
+  --glass-shadow:0 0 0 1px rgba(150,120,255,.25),0 0 28px rgba(130,100,255,.28),0 18px 40px rgba(5,2,30,.55);
+}
+html[data-theme="dark"]{background:#0c0a2a}
+[data-theme="dark"] body{color:var(--ink);background:
+  radial-gradient(900px 600px at 8% -5%,rgba(124,80,255,.45) 0,transparent 60%),
+  radial-gradient(800px 520px at 105% 10%,rgba(255,100,80,.28) 0,transparent 60%),
+  radial-gradient(700px 500px at 70% 110%,rgba(220,70,200,.25) 0,transparent 60%),
+  linear-gradient(180deg,#120d3a,#0a0824);background-attachment:fixed}
+[data-theme="dark"] body::before{opacity:.7;background-image:
+  radial-gradient(1.4px 1.4px at 20px 30px,#fff,transparent),
+  radial-gradient(1px 1px at 120px 80px,#cfc4ff,transparent),
+  radial-gradient(1.6px 1.6px at 200px 160px,#fff,transparent),
+  radial-gradient(1px 1px at 60px 200px,#a9d8ff,transparent);
+  background-size:240px 240px}
+[data-theme="dark"] .card,[data-theme="dark"] .tile,[data-theme="dark"] .hero-pick,[data-theme="dark"] .item,[data-theme="dark"] .node,[data-theme="dark"] .ach .a,[data-theme="dark"] .msg .bb{
+  border-color:rgba(190,170,255,.32);color:var(--ink)}
+[data-theme="dark"] .pill,[data-theme="dark"] .icon-btn,[data-theme="dark"] .bubble{
+  color:var(--ink);background:linear-gradient(180deg,rgba(90,70,200,.55),rgba(40,30,110,.62));
+  border-color:rgba(190,170,255,.38);box-shadow:0 0 16px rgba(140,110,255,.32),inset 0 1px 0 rgba(255,255,255,.25)}
+[data-theme="dark"] .stat,[data-theme="dark"] .w,[data-theme="dark"] .node .ic{
+  background:rgba(255,255,255,.07);border-color:rgba(190,170,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+[data-theme="dark"] .tip{
+  background:linear-gradient(160deg,rgba(120,90,30,.42),rgba(60,42,20,.55));
+  border-color:rgba(255,205,90,.42);color:#fff6d6;box-shadow:0 0 24px rgba(255,190,80,.2),inset 0 1px 0 rgba(255,255,255,.18)}
+[data-theme="dark"] .bar{background:rgba(255,255,255,.12)}
+[data-theme="dark"] .opt,[data-theme="dark"] .mi,[data-theme="dark"] .tl,[data-theme="dark"] .chip,[data-theme="dark"] .btn.ghost{
+  color:var(--ink);background:linear-gradient(180deg,rgba(82,64,185,.48),rgba(38,28,108,.62));
+  border-color:rgba(190,170,255,.36);box-shadow:0 6px 18px rgba(5,2,30,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+[data-theme="dark"] .opt.right{background:linear-gradient(180deg,rgba(34,181,115,.45),rgba(18,110,70,.6));border-color:#42d996;color:#fff}
+[data-theme="dark"] .opt.wrongc{background:linear-gradient(180deg,rgba(239,74,90,.45),rgba(130,25,40,.6));border-color:#ff7b88;color:#fff}
+[data-theme="dark"] .feedback.ok{background:rgba(34,181,115,.25);color:#9bf5c9}
+[data-theme="dark"] .feedback.no{background:rgba(255,122,69,.25);color:#ffd2be}
+[data-theme="dark"] input[type=text],[data-theme="dark"] input[type=number],[data-theme="dark"] select{
+  background:rgba(22,16,70,.75);color:var(--ink);border-color:rgba(190,170,255,.4)}
+[data-theme="dark"] .event{background:linear-gradient(135deg,rgba(140,80,40,.45),rgba(120,30,70,.5));border-color:rgba(255,200,100,.45)}
+[data-theme="dark"] .msg.me .bb{background:linear-gradient(160deg,rgba(120,90,230,.52),rgba(60,40,150,.62))}
+@media (max-width:760px){:root{--blur:blur(10px) saturate(150%)}}
 </style>
 </head>
 <body>
