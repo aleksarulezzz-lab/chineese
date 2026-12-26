@@ -75,10 +75,20 @@ h1,h2,h3{margin:0;font-weight:900}
 .aura{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 70%);opacity:calc(.15 + var(--en) * .55);animation:pulse 2.4s ease-in-out infinite}
 .aura.rainbow{background:conic-gradient(#ff4d4d,#ffb703,#22b573,#38bdf8,#a855f7,#ff4d4d);filter:blur(22px)}
 .ring{position:absolute;border-radius:50%;border:3px dashed var(--c);opacity:.35;animation:spin 18s linear infinite}
-.hero-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;line-height:1;filter:saturate(calc(.25 + var(--en)*.75))}
-.mood-top .hero-emoji{animation:bounce 1.2s ease-in-out infinite}
-.mood-ok .hero-emoji{animation:bounce 2.4s ease-in-out infinite}
-.mood-sleep .hero-emoji{transform:rotate(-8deg);opacity:.75}
+.hero-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;line-height:1}
+.hero-medallion{width:144px;height:144px;border-radius:50%;position:relative;display:grid;place-items:center;
+  box-shadow:0 14px 30px rgba(10,8,35,.42),0 0 28px color-mix(in srgb,var(--c) 55%,transparent),inset 0 2px 6px rgba(255,255,255,.55);
+  transition:transform .3s ease,filter .3s ease}
+.hero-medallion .hero-svg{width:100%;height:100%;display:block;border-radius:50%}
+.hero-pick .hero-svg{width:84px;height:84px;display:block;margin:0 auto 6px;border-radius:50%;box-shadow:0 8px 18px rgba(20,15,60,.22)}
+.hero-pick.gta .pv .hero-svg{width:92px;height:92px;position:relative;z-index:1;margin:0;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .25s ease}
+.hero-pick.gta:hover .pv .hero-svg,.hero-pick.gta.sel .pv .hero-svg{transform:scale(1.07)}
+.mood-top .hero-emoji{animation:heroFloat 2.2s ease-in-out infinite}
+.mood-ok .hero-emoji{animation:heroFloat 3s ease-in-out infinite}
+.mood-sleep .hero-emoji{animation:heroBreathe 3.2s ease-in-out infinite}
+.mood-sleep .hero-medallion{filter:brightness(.92) saturate(.95)}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes heroBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .zzz{position:absolute;right:18px;top:10px;font-size:34px;animation:float 2s ease-in-out infinite}
 .pet{position:absolute;right:-18px;bottom:0;font-size:54px;animation:bounce 1.7s ease-in-out infinite}
 .orbit{position:absolute;inset:0;animation:spin 30s linear infinite}
@@ -399,6 +409,7 @@ html[data-theme="dark"]{background:#0c0a2a}
 </head>
 <body>
 <div id="app"></div>
+<script src="heroes.js"></script>
 <script>
 /* =========================================================
    ДАННЫЕ
@@ -1105,9 +1116,10 @@ function heroHTML(){
   const rings=Array.from({length:st},(_,i)=>`<div class="ring" style="inset:${4+i*10}px;animation-duration:${14+i*6}s"></div>`).join('');
   const orbit=items.map((it,i)=>{const a=i/items.length*2*Math.PI;return `<span style="transform:translate(${Math.cos(a)*98}px,${Math.sin(a)*98}px)"><i>${it.e}</i></span>`}).join('');
   const lg=st>=5?LEGEND[st-5].c:'', ms=masteryStars(level);
+  const portrait=window.HERO_PORTRAIT?`<div class="hero-medallion">${window.HERO_PORTRAIT(h.id)}</div>`:stageEmoji(h,st);
   const stage=`<div class="hero-stage mood-${m.k} ${lg}" style="--c:${c};--en:${state.energy/100}">${ms?`<div class="mstars">${'⭐'.repeat(Math.min(ms,5))}${ms>5?'+'+(ms-5):''}</div>`:''}
     <div class="aura ${state.eq.aura==='aura_rainbow'?'rainbow':''}"></div>${rings}<div class="orbit">${orbit}</div>
-    <div class="hero-emoji">${stageEmoji(h,st)}</div>${m.k==='sleep'?'<div class="zzz">💤</div>':''}${pet?`<div class="pet">${pet.e}</div>`:''}</div>`;
+    <div class="hero-emoji">${portrait}</div>${m.k==='sleep'?'<div class="zzz">💤</div>':''}${pet?`<div class="pet">${pet.e}</div>`:''}</div>`;
   return bg?`<div class="scene" style="background:${bg.css}"><span class="deco a">${bg.e}</span><span class="deco b">${bg.d2}</span>${stage}</div>`:stage;
 }
 function heroLine(){
@@ -1145,6 +1157,7 @@ function screenStart(){
   pickedHero=state.heroId||HEROES[0].id;
   const changing=hasProgress(state);
   const escAttr=v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const pImg=h=>window.HERO_PORTRAIT?window.HERO_PORTRAIT(h.id):`<span class="e">${h.st[1]}</span>`;
   app.innerHTML=`${fileBanner()}
   ${changing?`<div style="margin-bottom:8px"><button class="icon-btn" onclick="screenHome()">← Назад к герою</button></div>`:''}
   <div class="center"><h1 style="font-size:34px">${changing?'✏️ Герой и имя':'🏮 Китайский с героем'}</h1>
@@ -1157,16 +1170,16 @@ function screenStart(){
     <div class="small muted mt">🎮 Герои GTA 5</div>
     <div class="heroes mt">${HEROES.filter(h=>h.gta).map(h=>`
       <button class="hero-pick gta ${h.id===pickedHero?'sel':''}" style="--c:${h.c}" data-h="${h.id}" onclick="pickHero('${h.id}')">
-        <div class="pv"><span class="e">${h.st[1]}</span><span class="tag">${h.style}</span></div>
+        <div class="pv">${pImg(h)}<span class="tag">${h.style}</span></div>
         <b>${h.name}</b><div class="evo">${h.st.join('→')}</div></button>`).join('')}</div>
     <div class="small muted mt">🗝️ Секретные герои — открываются за уровни</div>
     <div class="heroes mt">${HEROES.filter(h=>h.lock).map(h=>{const lk=heroLocked(h);return `
       <button class="hero-pick ${h.id===pickedHero?'sel':''}" style="${lk?'opacity:.55':''}" data-h="${h.id}" onclick="${lk?`toast('🔒 Откроется на уровне ${h.lock}')`:`pickHero('${h.id}')`}">
-        <div class="e">${lk?'🔒':h.st[1]}</div><b>${h.name}</b><div class="small muted">${lk?`уровень ${h.lock}`:'открыт! ✨'}</div></button>`}).join('')}</div>
+        ${lk?'<div class="e">🔒</div>':pImg(h)}<b>${h.name}</b><div class="small muted">${lk?`уровень ${h.lock}`:'открыт! ✨'}</div></button>`}).join('')}</div>
     <div class="small muted mt">✨ Другие герои</div>
     <div class="heroes mt">${HEROES.filter(h=>!h.gta&&!h.lock).map(h=>`
       <button class="hero-pick ${h.id===pickedHero?'sel':''}" data-h="${h.id}" onclick="pickHero('${h.id}')">
-        <div class="e">${h.st[1]}</div><b>${h.name}</b><div class="small muted">${h.style}</div>
+        ${pImg(h)}<b>${h.name}</b><div class="small muted">${h.style}</div>
         <div class="evo">${[...new Set(h.st)].join('→')}</div></button>`).join('')}</div>
     <h3 class="mt2">3. Имя героя (можно исправить в любой момент)</h3>
     <input id="hname" type="text" maxlength="16" placeholder="Например: Лунь" value="${escAttr(state.heroName)}">
