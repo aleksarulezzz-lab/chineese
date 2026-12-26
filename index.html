@@ -1005,13 +1005,15 @@ let pickedHero=null;
 function screenStart(){
   pickedHero=state.heroId||HEROES[0].id;
   const changing=hasProgress(state);
+  const escAttr=v=>String(v||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   app.innerHTML=`${fileBanner()}
-  <div class="center"><h1 style="font-size:34px">🏮 Китайский с героем</h1>
-  <p class="muted">${changing?`Смена героя: уровень ${levelInfo().level}, слова, юани и награды сохранятся — меняется только герой.`:'Учи китайский — и твой герой будет расти, получать снаряжение и эволюционировать!'}</p></div>
+  ${changing?`<div style="margin-bottom:8px"><button class="icon-btn" onclick="screenHome()">← Назад к герою</button></div>`:''}
+  <div class="center"><h1 style="font-size:34px">${changing?'✏️ Герой и имя':'🏮 Китайский с героем'}</h1>
+  <p class="muted">${changing?`Уровень ${levelInfo().level}, слова, юани и награды сохранятся — можно сменить героя или исправить имя.`:'Учи китайский — и твой герой будет расти, получать снаряжение и эволюционировать!'}</p></div>
   ${changing?'':`<div class="card tip" style="margin-bottom:12px">Уже занимался раньше? <label class="linkbtn" style="cursor:pointer">📂 Загрузить прогресс из файла<input type="file" accept=".json" hidden onchange="importData(this.files[0])"></label></div>`}
   <div class="card">
     <h3>1. Как тебя зовут?</h3>
-    <input id="child" type="text" maxlength="20" placeholder="Твоё имя" value="${state.child||''}">
+    <input id="child" type="text" maxlength="20" placeholder="Твоё имя" value="${escAttr(state.child)}">
     <h3 class="mt2">2. Выбери своего героя</h3>
     <div class="small muted mt">🎮 Герои GTA 5</div>
     <div class="heroes mt">${HEROES.filter(h=>h.gta).map(h=>`
@@ -1027,18 +1029,30 @@ function screenStart(){
       <button class="hero-pick ${h.id===pickedHero?'sel':''}" data-h="${h.id}" onclick="pickHero('${h.id}')">
         <div class="e">${h.st[1]}</div><b>${h.name}</b><div class="small muted">${h.style}</div>
         <div class="evo">${[...new Set(h.st)].join('→')}</div></button>`).join('')}</div>
-    <h3 class="mt2">3. Придумай герою имя</h3>
-    <input id="hname" type="text" maxlength="16" placeholder="Например: Лунь" value="${state.heroName||''}">
-    <button class="btn big mt2" onclick="finishStart()">Поехали! 🚀</button>
+    <h3 class="mt2">3. Имя героя (можно исправить в любой момент)</h3>
+    <input id="hname" type="text" maxlength="16" placeholder="Например: Лунь" value="${escAttr(state.heroName)}">
+    <div class="row wrap mt2" style="gap:10px">
+      <button class="btn big" style="flex:1" onclick="finishStart()">${changing?'Сохранить ✅':'Поехали! 🚀'}</button>
+      ${changing?`<button class="btn ghost" onclick="screenHome()">Отмена</button>`:''}
+    </div>
   </div>`;
 }
-function pickHero(id){ pickedHero=id; document.querySelectorAll('.hero-pick').forEach(b=>b.classList.toggle('sel',b.dataset.h===id)); }
+function pickHero(id){
+  const prevHero=HEROES.find(h=>h.id===pickedHero), nextHero=HEROES.find(h=>h.id===id);
+  const hnEl=$('#hname');
+  if(hnEl&&nextHero){
+    const cur=hnEl.value.trim();
+    if(!cur||(prevHero&&cur===prevHero.name)) hnEl.value=nextHero.name;
+  }
+  pickedHero=id;
+  document.querySelectorAll('.hero-pick').forEach(b=>b.classList.toggle('sel',b.dataset.h===id));
+}
 function finishStart(){
   const c=$('#child').value.trim(), hn=$('#hname').value.trim();
   if(!c){ toast('Напиши своё имя 🙂'); return; }
   const oldDefault=state.heroId&&HEROES.find(h=>h.id===state.heroId).name, newDefault=HEROES.find(h=>h.id===pickedHero).name;
-  state.child=c; state.heroId=pickedHero; state.heroName=(!hn||hn===oldDefault)?newDefault:hn;
-  save(); screenHome();
+  state.child=c; state.heroId=pickedHero; state.heroName=(!hn||hn===oldDefault&&pickedHero!==state.heroId)?newDefault:hn;
+  save(); toast('Герой и имя сохранены! ✨'); screenHome();
 }
 const weakWords=()=>Object.entries(state.words).filter(([,r])=>r.w>0&&r.box<=2).map(([id])=>WBY[id]);
 
@@ -1059,7 +1073,7 @@ function screenHome(){
   ${fileBanner()}
   ${state.msg?`<div class="card tip" style="margin-bottom:12px">${state.msg} <button class="icon-btn" onclick="state.msg=null;save();screenHome()">Понятно</button></div>`:''}
   <div class="card hero-card ${h.gta?'tinted':''}" style="--c:${h.c}">
-    <div class="row between"><b>${state.heroName}</b><span class="muted small">${stageTitle(h,st)}</span></div>
+    <div class="row between"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${state.heroName}</b><button class="icon-btn" style="padding:4px 10px;font-size:13px" onclick="screenStart()" title="Сменить героя или исправить имя">✏️ Герой / имя</button></div><span class="muted small">${stageTitle(h,st)}</span></div>
     ${heroHTML()}
     <div class="bubble">${heroLine()}</div>
     <div class="mt"><div class="row between small"><span>⚡ Энергия · ${m.t}</span><span>${state.energy}/100</span></div>
